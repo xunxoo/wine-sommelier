@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+
+<!-- 공통 head: th:replace="~{fragments/layout :: head('제목')}" -->
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' | 와인 소믈리에 시음노트'">와인 소믈리에 시음노트</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+<!-- 공통 메뉴 + 알림 메시지: th:replace="~{fragments/layout :: header}" -->
+<div th:fragment="header">
+    <header class="topbar">
+        <a class="brand" th:href="@{/wines}">와인 소믈리에 시음노트</a>
+        <nav class="menu">
+            <a th:href="@{/wines}">와인 검색</a>
+            <a th:href="@{/notes/my}">내 시음노트</a>
+            <a th:href="@{/recommend}">맞춤 추천</a>
+            <a th:href="@{/stats}">통계</a>
+            <a th:if="${loginMember != null and loginMember.admin}" th:href="@{/admin}">관리자</a>
+        </nav>
+        <div class="user">
+            <th:block th:if="${loginMember != null}">
+                <span th:text="${loginMember.name} + '님 (' + ${loginMember.role} + ')'">홍길동님</span>
+                <form th:action="@{/logout}" method="post" class="inline">
+                    <button type="submit" class="btn-link">로그아웃</button>
+                </form>
+            </th:block>
+            <a th:if="${loginMember == null}" th:href="@{/login}">로그인</a>
+        </div>
+    </header>
+    <div class="container flash">
+        <p class="alert ok" th:if="${message != null}" th:text="${message}">처리되었습니다.</p>
+        <p class="alert err" th:if="${error != null}" th:text="${error}">오류</p>
+    </div>
+    <!-- 하위 주소(/wines/34 등)에서도 해당 메뉴를 active 로 표시 -->
+    <script>
+        (function () {
+            var path = location.pathname;
+            document.querySelectorAll('.menu a').forEach(function (a) {
+                var href = a.getAttribute('href');
+                if (path === href || path.indexOf(href + '/') === 0) {
+                    a.classList.add('active');
+                }
+            });
+        })();
+    </script>
+</div>
+</body>
+</html>

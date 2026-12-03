@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('관리자')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: header}"></div>
+
+<div class="container">
+    <h1>관리자</h1>
+
+    <div class="grid2">
+        <div class="card">
+            <h2>와인 통계 재계산</h2>
+            <p class="muted">시음노트 기준으로 시음노트수·별점합계·평균별점을 다시 계산합니다. 와인ID를 비우면 전체 와인을 재계산합니다.</p>
+            <form th:action="@{/admin/recalc}" method="post" class="form-row">
+                <label>와인ID (선택)
+                    <input type="number" name="wineId" min="1">
+                </label>
+                <button type="submit">재계산 실행</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>보조품종 등록</h2>
+            <form th:action="@{/admin}" method="get" class="form-row">
+                <label>와인ID
+                    <input type="number" name="wineId" th:value="${wineId}" min="1" required>
+                </label>
+                <button type="submit" class="secondary">와인 확인</button>
+            </form>
+
+            <th:block th:if="${wineGrapes != null}">
+                <dl class="kv mt">
+                    <dt>와인</dt><dd th:text="${wineGrapes.name}">와인</dd>
+                    <dt>주품종</dt><dd th:text="${wineGrapes.mainGrape}">Merlot</dd>
+                    <dt>보조품종</dt><dd th:text="${wineGrapes.subGrapes != null ? wineGrapes.subGrapes : '-'}">-</dd>
+                </dl>
+                <form th:action="@{/admin/subgrape}" method="post" class="form-row mt">
+                    <input type="hidden" name="wineId" th:value="${wineGrapes.wineId}">
+                    <label>추가할 보조품종
+                        <select name="grapeId" required>
+                            <option th:each="g : ${grapes}" th:value="${g.id}" th:text="${g.name}">Merlot</option>
+                        </select>
+                    </label>
+                    <button type="submit">등록</button>
+                </form>
+                <p class="muted">주품종과 같은 품종을 선택하면 트리거가 등록을 취소합니다.</p>
+            </th:block>
+            <p class="muted" th:if="${wineId != null and wineGrapes == null}">해당 와인ID가 없습니다.</p>
+        </div>
+    </div>
+
+    <h2>시음노트 삭제이력 (최근 100건)</h2>
+    <div class="table-wrap">
+    <table>
+        <thead>
+        <tr>
+            <th class="num">시음노트ID</th><th>회원ID</th><th class="num">와인ID</th><th class="num">별점</th>
+            <th>작성일시</th><th>삭제일시</th><th>삭제자</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="l : ${logs}">
+            <td class="num" th:text="${l.noteId}">301</td>
+            <td th:text="${l.memberId}">user046</td>
+            <td class="num" th:text="${l.wineId}">361</td>
+            <td class="num" th:text="${l.rating}">5</td>
+            <td th:text="${l.createdAt != null ? #temporals.format(l.createdAt, 'yyyy-MM-dd HH:mm') : '-'}">-</td>
+            <td th:text="${l.deletedAt != null ? #temporals.format(l.deletedAt, 'yyyy-MM-dd HH:mm') : '-'}">-</td>
+            <td th:text="${l.deletedBy}">WINE</td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(logs)}"><td colspan="7" class="muted">삭제 이력이 없습니다.</td></tr>
+        </tbody>
+    </table>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('알림')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: header}"></div>
+<div class="container">
+    <a class="btn secondary" th:href="@{/wines}">와인 검색으로</a>
+</div>
+</body>
+</html>

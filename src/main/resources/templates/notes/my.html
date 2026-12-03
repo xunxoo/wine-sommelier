@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('내 시음노트')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: header}"></div>
+
+<div class="container">
+    <h1>내 시음노트</h1>
+    <div class="table-wrap">
+    <table>
+        <thead>
+        <tr>
+            <th>작성일시</th><th>와인</th><th class="num">별점</th>
+            <th class="num">당도</th><th class="num">산미</th><th class="num">바디감</th><th class="num">탄닌</th>
+            <th>한줄평</th><th>관리</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="n : ${notes}">
+            <td th:text="${n.createdAt != null ? #temporals.format(n.createdAt, 'yyyy-MM-dd HH:mm') : '-'}">2026-01-01</td>
+            <td><a th:href="@{/wines/{id}(id=${n.wineId})}"
+                   th:text="${n.wineName != null ? n.wineName : '와인ID ' + n.wineId}">와인</a></td>
+            <td class="num" th:text="${n.rating}">5</td>
+            <td class="num" th:text="${n.sweetness}">3</td>
+            <td class="num" th:text="${n.acidity}">3</td>
+            <td class="num" th:text="${n.body}">3</td>
+            <td class="num" th:text="${n.tannin}">3</td>
+            <td th:text="${n.comment}">한줄평</td>
+            <td class="actions">
+                <a class="btn secondary btn-sm" th:href="@{/notes/{id}/edit(id=${n.noteId})}">수정</a>
+                <form th:action="@{/notes/{id}/delete(id=${n.noteId})}" method="post" class="inline"
+                      onsubmit="return confirm('이 시음노트를 삭제할까요?');">
+                    <button type="submit" class="danger btn-sm">삭제</button>
+                </form>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(notes)}">
+            <td colspan="9" class="muted">작성한 시음노트가 없습니다. 와인 상세 화면에서 작성해 보세요.</td>
+        </tr>
+        </tbody>
+    </table>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,258 @@
+/* =========================================================
+   와인 소믈리에 시음노트 - 공통 스타일 (순수 CSS, 외부 라이브러리 없음)
+   색은 아래 변수만 바꾸면 전체 화면에 반영된다.
+   ========================================================= */
+:root {
+    --wine-800: #5e1622;   /* 로고 글자 */
+    --wine-700: #7a1f2b;   /* 포인트 색 (버튼, 링크, 현재 메뉴 밑줄) */
+    --wine-600: #8e2634;   /* hover */
+    --wine-50:  #faf4f5;
+
+    --bg:       #fafafa;
+    --surface:  #ffffff;
+    --border:   #e3e3e3;
+    --line:     #eeeeee;
+    --text:     #222222;
+    --text-2:   #444444;   /* 메뉴 글자 */
+    --muted:    #777777;
+
+    --ok-bg: #f1f8f3;  --ok-border: #cfe5d6;  --ok-text: #2a6a40;
+    --err-bg: #fcf3f3; --err-border: #ecd0d0; --err-text: #8f1d1d;
+
+    --radius: 4px;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .03);
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+    margin: 0;
+    font-family: "Apple SD Gothic Neo", "맑은 고딕", "Malgun Gothic", system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--text);
+    background: var(--bg);
+}
+a { color: var(--wine-700); text-decoration: none; }
+a:hover { color: var(--wine-600); text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--wine-600); outline-offset: 2px; }
+
+/* ---------- 상단 헤더 ---------- */
+.topbar {
+    display: flex; align-items: stretch; flex-wrap: wrap; gap: 0 32px;
+    padding: 0 24px;
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+}
+.brand {
+    display: flex; align-items: center; min-height: 56px;
+    font-size: 17px; font-weight: 700; letter-spacing: -.2px;
+    color: var(--wine-800);
+}
+.brand:hover { color: var(--wine-800); text-decoration: none; }
+.menu { display: flex; gap: 24px; flex: 1; }
+.menu a {
+    display: flex; align-items: center;
+    color: var(--text-2);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;               /* 밑줄이 헤더 테두리 위에 겹치도록 */
+}
+.menu a:hover { color: var(--text); text-decoration: none; }
+.menu a.active { color: var(--wine-700); border-bottom-color: var(--wine-700); font-weight: 600; }
+.user { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--muted); }
+.user > a {
+    display: inline-flex; align-items: center; height: 32px; padding: 0 14px;
+    border-radius: var(--radius); background: var(--wine-700); color: #fff;
+}
+.user > a:hover { background: var(--wine-600); color: #fff; text-decoration: none; }
+.inline { display: inline; margin: 0; }
+.btn-link {
+    height: auto; padding: 0; border: none; background: none; cursor: pointer;
+    color: var(--muted); font: inherit; font-size: 13px; text-decoration: underline;
+}
+.btn-link:hover { color: var(--text); background: none; border: none; }
+
+/* ---------- 레이아웃 ---------- */
+.container { max-width: 1120px; margin: 0 auto; padding: 20px 24px; }
+.container.flash { padding-top: 16px; padding-bottom: 0; }
+h1 { font-size: 22px; font-weight: 700; letter-spacing: -.3px; margin: 8px 0 18px; color: var(--text); }
+h2 { font-size: 16px; font-weight: 700; margin: 28px 0 10px; color: var(--text); }
+.card h2:first-child,
+.card > input[type=hidden]:first-child + h2 { margin-top: 0; }
+.muted { color: var(--muted); font-size: 13px; }
+
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+.grid2 > div > h2:first-child { margin-top: 8px; }
+
+/* ---------- 알림 메시지 ---------- */
+.alert {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 11px 14px; margin: 0 0 8px;
+    border: 1px solid; border-radius: var(--radius);
+    font-size: 14px;
+}
+.alert::before {
+    flex: none; width: 18px; height: 18px; border-radius: 50%; margin-top: 2px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; color: #fff;
+}
+.alert.ok  { background: var(--ok-bg);  border-color: var(--ok-border);  color: var(--ok-text); }
+.alert.err { background: var(--err-bg); border-color: var(--err-border); color: var(--err-text); }
+.alert.ok::before  { content: "✓"; background: var(--ok-text); }
+.alert.err::before { content: "!"; background: var(--err-text); }
+
+/* ---------- 카드 ---------- */
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+}
+
+/* ---------- 폼 ---------- */
+.form-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; }
+.form-row + .form-row { margin-top: 14px; }
+.form-row label,
+.score-row label {
+    display: flex; flex-direction: column; gap: 5px;
+    font-size: 12px; font-weight: 600; color: var(--muted);
+}
+.mt { margin-top: 14px; }
+.form-actions { display: flex; gap: 8px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+.range { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+
+input, select, textarea {
+    height: 36px; padding: 0 10px;
+    border: 1px solid #d4d4d4; border-radius: var(--radius);
+    background: #fff; color: var(--text);
+    font: inherit; font-size: 14px;
+}
+textarea { height: auto; width: 100%; padding: 8px 10px; resize: vertical; }
+input[type=number] { width: 96px; }
+input[type=checkbox] { height: auto; accent-color: var(--wine-700); }
+input:focus, select:focus, textarea:focus {
+    outline: none; border-color: var(--wine-700);
+    box-shadow: 0 0 0 2px rgba(122, 31, 43, .12);
+}
+
+/* ---------- 버튼 ---------- */
+button, .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    height: 36px; padding: 0 16px;
+    border: 1px solid var(--wine-700); border-radius: var(--radius);
+    background: var(--wine-700); color: #fff;
+    font: inherit; font-size: 14px; font-weight: 600;
+    cursor: pointer; white-space: nowrap; text-decoration: none;
+}
+button:hover, .btn:hover { background: var(--wine-600); border-color: var(--wine-600); color: #fff; text-decoration: none; }
+button.secondary, .btn.secondary { background: #fff; color: var(--text-2); border-color: #d4d4d4; }
+button.secondary:hover, .btn.secondary:hover { background: #f5f5f5; color: var(--text); border-color: #bdbdbd; }
+button.danger { background: #fff; color: #a3231b; border-color: #e3c2c0; }
+button.danger:hover { background: #a3231b; color: #fff; border-color: #a3231b; }
+.btn-sm, button.btn-sm { height: 30px; padding: 0 12px; font-size: 13px; }
+
+/* ---------- 표 ---------- */
+.table-wrap {
+    overflow-x: auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 18px;
+}
+table { width: 100%; border-collapse: collapse; background: var(--surface); }
+th, td { padding: 10px 14px; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--line); }
+th { background: #f7f7f7; color: var(--text-2); font-size: 12px; font-weight: 700; white-space: nowrap; border-bottom-color: var(--border); }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:hover td { background: #fcfcfc; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+td.muted { text-align: center; padding: 28px 14px; }
+td.actions { white-space: nowrap; }
+td.actions > * { vertical-align: middle; }
+td.actions .inline { margin-left: 4px; }
+
+/* ---------- 와인 검색 결과: 표를 카드 목록으로 표시 ---------- */
+.wine-cards { background: none; }
+.wine-cards thead { display: none; }
+.wine-cards tbody {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 14px;
+}
+.wine-cards tr {
+    position: relative;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; align-content: start;
+    padding: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+.wine-cards tr:hover { border-color: #c9c9c9; }
+.wine-cards tbody tr:hover td { background: none; }
+.wine-cards td { display: flex; flex-direction: column; padding: 0; border: 0; text-align: left; }
+.wine-cards td::before { content: attr(data-label); font-size: 11px; font-weight: 600; color: var(--muted); }
+.wine-cards td.card-title {
+    grid-column: 1 / -1;
+    padding-bottom: 10px; border-bottom: 1px solid var(--line);
+    font-size: 15px; font-weight: 700; line-height: 1.35;
+}
+.wine-cards td.card-title::before { content: none; }
+.wine-cards td.card-title a { color: var(--text); }
+/* 카드 아무 곳이나 눌러도 상세 화면으로 이동 */
+.wine-cards td.card-title a::after { content: ""; position: absolute; inset: 0; }
+.wine-cards tr:hover td.card-title a { color: var(--wine-700); text-decoration: none; }
+.wine-cards td.card-rating { color: var(--wine-700); font-weight: 700; }
+.wine-cards tr.empty-row { display: block; grid-column: 1 / -1; text-align: center; }
+.wine-cards tr.empty-row td { display: block; padding: 24px; }
+.wine-cards tr.empty-row td::before { content: none; }
+
+/* ---------- 상세 정보 (dl) ---------- */
+.kv { display: grid; grid-template-columns: 110px 1fr; margin: 0; }
+.kv dt, .kv dd { display: flex; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.kv dt { color: var(--muted); font-size: 13px; }
+.kv dd { margin: 0; }
+.kv dt:last-of-type, .kv dd:last-of-type { border-bottom: 0; }
+.kv + .btn { margin-top: 16px; }
+.kv.highlight dd { font-size: 18px; font-weight: 700; color: var(--wine-700); }
+
+/* ---------- 시음노트 작성 ---------- */
+.score-row { display: flex; gap: 14px; flex-wrap: wrap; }
+.aroma-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 10px 0; }
+.aroma-group + .aroma-group { border-top: 1px solid var(--line); }
+.aroma-group strong { width: 84px; flex: none; font-size: 13px; color: var(--text-2); }
+.aroma-group label {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px 4px 8px; border: 1px solid var(--border); border-radius: var(--radius);
+    background: #fff; font-size: 13px; cursor: pointer; white-space: nowrap;
+}
+.aroma-group label:hover { border-color: #c9c9c9; }
+.aroma-group label:has(input:checked) { background: var(--wine-50); border-color: var(--wine-700); color: var(--wine-700); }
+.tag { display: inline-block; padding: 1px 8px; margin: 1px; border-radius: var(--radius); background: #f2f2f2; font-size: 12px; }
+
+/* ---------- 로그인 ---------- */
+.login-box { max-width: 380px; margin: 48px auto; padding: 28px; }
+.login-box h1 { text-align: center; margin-top: 0; }
+.login-box label {
+    display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px;
+    font-size: 12px; font-weight: 600; color: var(--muted);
+}
+.login-box input { width: 100%; }
+.login-box button { width: 100%; margin-top: 6px; height: 40px; }
+
+/* ---------- 좁은 화면 ---------- */
+@media (max-width: 800px) {
+    .grid2 { grid-template-columns: 1fr; gap: 0; }
+}
+@media (max-width: 640px) {
+    .topbar { padding: 0 16px; gap: 0 12px; }
+    .brand { min-height: 50px; }
+    .menu { order: 3; flex-basis: 100%; gap: 18px; overflow-x: auto; }
+    .menu a { min-height: 40px; white-space: nowrap; }
+    .user { margin-left: auto; }
+    .container { padding: 16px; }
+    h1 { font-size: 20px; }
+    .wine-cards tbody { grid-template-columns: 1fr; }
+    .kv { grid-template-columns: 90px 1fr; }
+}

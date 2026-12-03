@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('와인 상세')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: header}"></div>
+
+<div class="container">
+    <h1 th:text="${wine.name}">와인 이름</h1>
+
+    <div class="grid2">
+        <div class="card">
+            <h2>기본 정보</h2>
+            <dl class="kv">
+                <dt>와인ID</dt><dd th:text="${wine.wineId}">1</dd>
+                <dt>종류</dt><dd th:text="${wine.wineType}">Red</dd>
+                <dt>빈티지</dt><dd th:text="${wine.vintage}">2015</dd>
+                <dt>가격</dt><dd th:text="${wine.price != null ? wine.price + ' USD' : '-'}">30 USD</dd>
+                <dt>외부평점</dt><dd th:text="${wine.points != null ? wine.points : '-'}">90</dd>
+                <dt>양조장</dt><dd th:text="${wine.winery}">양조장</dd>
+                <dt>산지</dt>
+                <dd th:text="${wine.country} + ' ' + ${wine.province != null ? wine.province : ''} + ' ' + ${wine.region != null ? wine.region : ''}">France</dd>
+                <dt>주품종</dt><dd th:text="${wine.mainGrape}">Merlot</dd>
+                <dt>보조품종</dt><dd th:text="${wine.subGrapes != null ? wine.subGrapes : '-'}">-</dd>
+            </dl>
+        </div>
+        <div class="card">
+            <h2>시음 집계 (트리거가 자동 갱신)</h2>
+            <dl class="kv highlight">
+                <dt>시음노트수</dt><dd th:text="${wine.noteCount != null ? wine.noteCount : 0}">0</dd>
+                <dt>평균별점</dt><dd th:text="${wine.avgRating != null ? wine.avgRating : '-'}">-</dd>
+            </dl>
+            <h2>와인 프로파일 (시스템 추정값, 1~5)</h2>
+            <dl class="kv">
+                <dt>당도</dt><dd th:text="${wine.sweetness != null ? wine.sweetness : '-'}">3</dd>
+                <dt>산미</dt><dd th:text="${wine.acidity != null ? wine.acidity : '-'}">3</dd>
+                <dt>바디감</dt><dd th:text="${wine.body != null ? wine.body : '-'}">3</dd>
+                <dt>탄닌</dt><dd th:text="${wine.tannin != null ? wine.tannin : '-'}">3</dd>
+            </dl>
+            <a class="btn" th:href="@{/notes/new(wineId=${wine.wineId})}">이 와인 시음노트 작성</a>
+        </div>
+    </div>
+
+    <h2 th:text="'시음노트 (' + ${#lists.size(notes)} + '건)'">시음노트</h2>
+    <div class="table-wrap">
+    <table>
+        <thead>
+        <tr>
+            <th>작성일시</th><th>회원</th><th class="num">별점</th>
+            <th class="num">당도</th><th class="num">산미</th><th class="num">바디감</th><th class="num">탄닌</th>
+            <th>향</th><th>한줄평</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="n : ${notes}">
+            <td th:text="${n.createdAt != null ? #temporals.format(n.createdAt, 'yyyy-MM-dd HH:mm') : '-'}">2026-01-01</td>
+            <td th:text="${n.memberName} + ' (' + ${n.memberId} + ')'">회원</td>
+            <td class="num" th:text="${n.rating}">5</td>
+            <td class="num" th:text="${n.sweetness}">3</td>
+            <td class="num" th:text="${n.acidity}">3</td>
+            <td class="num" th:text="${n.body}">3</td>
+            <td class="num" th:text="${n.tannin}">3</td>
+            <td th:text="${n.aromas != null ? n.aromas : '-'}">오크</td>
+            <td th:text="${n.comment}">한줄평</td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(notes)}">
+            <td colspan="9" class="muted">아직 작성된 시음노트가 없습니다.</td>
+        </tr>
+        </tbody>
+    </table>
+    </div>
+</div>
+</body>
+</html>

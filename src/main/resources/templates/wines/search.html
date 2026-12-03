@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('와인 검색')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: header}"></div>
+
+<div class="container">
+    <h1>와인 검색</h1>
+
+    <form class="card" th:action="@{/wines}" method="get" th:object="${cond}">
+        <div class="form-row">
+            <label>와인명·양조장
+                <input type="text" th:field="*{keyword}" placeholder="예: Chateau">
+            </label>
+            <label>와인종류
+                <select th:field="*{wineType}">
+                    <option value="">전체</option>
+                    <option value="Red">Red</option>
+                    <option value="White">White</option>
+                    <option value="Rose">Rose</option>
+                    <option value="Sparkling">Sparkling</option>
+                </select>
+            </label>
+            <label>국가
+                <select th:field="*{country}">
+                    <option value="">전체</option>
+                    <option th:each="c : ${countries}" th:value="${c}" th:text="${c}">France</option>
+                </select>
+            </label>
+            <label>주품종
+                <select th:field="*{grapeId}">
+                    <option value="">전체</option>
+                    <option th:each="g : ${grapes}" th:value="${g.id}" th:text="${g.name}">Merlot</option>
+                </select>
+            </label>
+        </div>
+        <div class="form-row">
+            <label>가격(USD)
+                <span class="range"><input type="number" th:field="*{minPrice}" min="0"> ~ <input type="number" th:field="*{maxPrice}" min="0"></span>
+            </label>
+            <label>빈티지
+                <span class="range"><input type="number" th:field="*{minVintage}" min="1900"> ~ <input type="number" th:field="*{maxVintage}" min="1900"></span>
+            </label>
+            <label>정렬
+                <select th:field="*{sort}">
+                    <option value="points">외부평점 높은 순</option>
+                    <option value="rating">평균별점 높은 순</option>
+                    <option value="priceAsc">가격 낮은 순</option>
+                    <option value="priceDesc">가격 높은 순</option>
+                    <option value="vintage">빈티지 최신 순</option>
+                </select>
+            </label>
+            <label>보고서 묶음 기준
+                <select th:field="*{groupBy}">
+                    <option value="country">국가</option>
+                    <option value="wineType">와인종류</option>
+                    <option value="grape">주품종</option>
+                </select>
+            </label>
+            <button type="submit">검색</button>
+            <a class="btn secondary" th:href="@{/wines}">초기화</a>
+        </div>
+    </form>
+
+    <div class="card mt" th:if="${report != null and report.totalCount > 0}">
+        <h2>검색 결과 보고서 <span class="muted" th:text="'(조건에 맞는 전체 ' + ${report.totalCount} + '건 기준)'">(조건에 맞는 전체 10건 기준)</span></h2>
+        <dl class="kv">
+            <dt>전체 건수</dt><dd th:text="${report.totalCount} + '건'">10건</dd>
+            <dt>평균 가격(USD)</dt><dd th:text="${report.avgPrice != null ? report.avgPrice : '-'}">30.00</dd>
+            <dt>평균 외부평점</dt><dd th:text="${report.avgPoints != null ? report.avgPoints : '-'}">90.00</dd>
+            <dt>외부평점 최고</dt>
+            <dd th:if="${report.topPointsWine != null}">
+                <a th:href="@{/wines/{id}(id=${report.topPointsWine.wineId})}"
+                   th:text="${report.topPointsWine.name} + ' (' + ${report.topPointsWine.points} + '점)'">와인 (95점)</a>
+            </dd>
+            <dd th:unless="${report.topPointsWine != null}">-</dd>
+        </dl>
+
+        <h2 class="mt" th:text="${report.groupLabel} + '별 소계'">국가별 소계</h2>
+        <div class="table-wrap">
+        <table>
+            <thead>
+            <tr>
+                <th th:text="${report.groupLabel}">국가</th><th class="num">건수</th><th class="num">평균 가격(USD)</th>
+                <th class="num">평균 외부평점</th><th class="num">평균 별점</th><th>외부평점 최고 와인</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="s : ${report.subtotals}">
+                <td th:text="${s.groupName}">France</td>
+                <td class="num" th:text="${s.count}">3</td>
+                <td class="num" th:text="${s.avgPrice != null ? s.avgPrice : '-'}">30.00</td>
+                <td class="num" th:text="${s.avgPoints != null ? s.avgPoints : '-'}">90.00</td>
+                <td class="num" th:text="${s.avgRating != null ? s.avgRating : '-'}">4.20</td>
+                <td>
+                    <a th:if="${s.topPointsWine != null}" th:href="@{/wines/{id}(id=${s.topPointsWine.wineId})}"
+                       th:text="${s.topPointsWine.name} + ' (' + ${s.topPointsWine.points} + '점)'">와인 (95점)</a>
+                    <span th:unless="${s.topPointsWine != null}">-</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        </div>
+        <p class="muted mt">아래 목록은 최대 200건만 표시하지만, 보고서는 조건에 맞는 전체 와인으로 계산합니다. 값이 없는 항목은 평균에서 제외합니다.</p>
+    </div>
+
+    <p class="muted" th:text="'검색 결과 ' + ${#lists.size(wines)} + '건 (최대 200건 표시)'">검색 결과</p>
+    <!-- 표 구조는 그대로 두고 CSS(.wine-cards)로 카드처럼 보여준다 -->
+    <table class="wine-cards">
+        <thead>
+        <tr>
+            <th>와인명</th><th>종류</th><th>빈티지</th><th>국가</th><th>주품종</th>
+            <th class="num">가격(USD)</th><th class="num">외부평점</th>
+            <th class="num">평균별점</th><th class="num">시음노트수</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="w : ${wines}">
+            <td class="card-title"><a th:href="@{/wines/{id}(id=${w.wineId})}" th:text="${w.name}">와인</a></td>
+            <td data-label="종류" th:text="${w.wineType}">Red</td>
+            <td data-label="빈티지" th:text="${w.vintage}">2015</td>
+            <td data-label="국가" th:text="${w.country}">France</td>
+            <td data-label="주품종" th:text="${w.grape}">Merlot</td>
+            <td class="num" data-label="가격(USD)" th:text="${w.price != null ? w.price : '-'}">30</td>
+            <td class="num" data-label="외부평점" th:text="${w.points != null ? w.points : '-'}">90</td>
+            <td class="num card-rating" data-label="평균별점" th:text="${w.avgRating != null ? w.avgRating : '-'}">4.2</td>
+            <td class="num" data-label="시음노트수" th:text="${w.noteCount != null ? w.noteCount : 0}">3</td>
+        </tr>
+        <tr class="empty-row" th:if="${#lists.isEmpty(wines)}">
+            <td colspan="9" class="muted">검색 결과가 없습니다.</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

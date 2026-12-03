@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${noteId == null ? '시음노트 작성' : '시음노트 수정'})}"></head>
+<body>
+<div th:replace="~{fragments/layout :: header}"></div>
+
+<div class="container">
+    <h1 th:text="${noteId == null ? '시음노트 작성' : '시음노트 수정 (ID ' + noteId + ')'}">시음노트 작성</h1>
+    <p class="muted" th:if="${wine != null}"
+       th:text="'대상 와인: ' + ${wine.name} + ' (와인ID ' + ${wine.id} + ')'">대상 와인</p>
+
+    <form class="card" method="post" th:object="${form}"
+          th:action="${noteId == null} ? @{/notes} : @{/notes/{id}/edit(id=${noteId})}">
+        <input type="hidden" th:field="*{wineId}">
+
+        <h2>평가 (1~5)</h2>
+        <div class="score-row">
+            <label>당도 <input type="number" th:field="*{sweetness}" min="1" max="5" required></label>
+            <label>산미 <input type="number" th:field="*{acidity}" min="1" max="5" required></label>
+            <label>바디감 <input type="number" th:field="*{body}" min="1" max="5" required></label>
+            <label>탄닌 <input type="number" th:field="*{tannin}" min="1" max="5" required></label>
+            <label>별점
+                <select th:field="*{rating}" required
+                        oninvalid="this.setCustomValidity('별점을 선택해 주세요.')"
+                        onchange="this.setCustomValidity('')">
+                    <option value="">선택</option>
+                    <option th:each="i : ${#numbers.sequence(1, 5)}" th:value="${i}" th:text="${i}">1</option>
+                </select>
+            </label>
+        </div>
+
+        <h2>한줄평</h2>
+        <textarea th:field="*{comment}" rows="2" maxlength="500" placeholder="예: 오크와 바닐라 향이 진함"></textarea>
+
+        <th:block th:if="${noteId == null}">
+            <h2>향 (1개 이상 선택)</h2>
+            <div class="aroma-group" th:each="entry : ${aromaGroups}">
+                <strong th:text="${entry.key}">과일향</strong>
+                <label th:each="a : ${entry.value}">
+                    <input type="checkbox" name="aromaIds" th:value="${a.id}"
+                           th:checked="${form.aromaIds != null and form.aromaIds.contains(a.id)}">
+                    <span th:text="${a.name}">베리</span>
+                </label>
+            </div>
+        </th:block>
+
+        <div class="form-actions">
+            <button type="submit" th:text="${noteId == null ? '저장' : '수정 저장'}">저장</button>
+            <a class="btn secondary"
+               th:href="${noteId == null} ? @{/wines/{id}(id=${form.wineId})} : @{/notes/my}">취소</a>
+        </div>
+    </form>
+</div>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('통계')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: header}"></div>
+
+<div class="container">
+    <h1>시음 통계</h1>
+
+    <div class="grid2">
+        <div>
+            <h2>기간별 인기 품종 TOP N (주품종 기준)</h2>
+            <form class="card form-row" th:action="@{/stats}" method="get">
+                <label>시작일 <input type="date" name="from" th:value="${from}"></label>
+                <label>종료일 <input type="date" name="to" th:value="${to}"></label>
+                <label>TOP <input type="number" name="topN" th:value="${topN}" min="1" max="20"></label>
+                <button type="submit">조회</button>
+            </form>
+            <div class="table-wrap">
+            <table>
+                <thead><tr><th class="num">순위</th><th>품종</th><th class="num">시음횟수</th></tr></thead>
+                <tbody>
+                <tr th:each="g, st : ${topGrapes}">
+                    <td class="num" th:text="${st.count}">1</td>
+                    <td th:text="${g.grape}">Merlot</td>
+                    <td class="num" th:text="${g.noteCount}">10</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(topGrapes)}"><td colspan="3" class="muted">해당 기간 데이터가 없습니다.</td></tr>
+                </tbody>
+            </table>
+            </div>
+        </div>
+
+        <div>
+            <h2>가격대별 평균 만족도</h2>
+            <div class="table-wrap">
+            <table>
+                <thead><tr><th class="num">가격대(USD)</th><th class="num">평균 별점</th><th class="num">시음횟수</th></tr></thead>
+                <tbody>
+                <tr th:each="p : ${priceBand}">
+                    <td class="num" th:text="${p.priceBand} + ' ~ ' + ${p.priceBand + 9}">10 ~ 19</td>
+                    <td class="num" th:text="${p.avgRating}">4.1</td>
+                    <td class="num" th:text="${p.noteCount}">12</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(priceBand)}"><td colspan="3" class="muted">데이터가 없습니다.</td></tr>
+                </tbody>
+            </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid2">
+        <div>
+            <h2>연령대별 선호 품종 (상위 3)</h2>
+            <div class="table-wrap">
+            <table>
+                <thead><tr><th>연령대</th><th>품종</th><th class="num">평균 별점</th><th class="num">시음횟수</th></tr></thead>
+                <tbody>
+                <tr th:each="a : ${byAge}">
+                    <td th:text="${a.groupName}">20대</td>
+                    <td th:text="${a.grape}">Merlot</td>
+                    <td class="num" th:text="${a.avgRating}">4.0</td>
+                    <td class="num" th:text="${a.noteCount}">5</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(byAge)}"><td colspan="4" class="muted">데이터가 없습니다.</td></tr>
+                </tbody>
+            </table>
+            </div>
+        </div>
+        <div>
+            <h2>성별 선호 품종 (상위 3)</h2>
+            <div class="table-wrap">
+            <table>
+                <thead><tr><th>성별</th><th>품종</th><th class="num">평균 별점</th><th class="num">시음횟수</th></tr></thead>
+                <tbody>
+                <tr th:each="s : ${byGender}">
+                    <td th:text="${s.groupName}">남</td>
+                    <td th:text="${s.grape}">Merlot</td>
+                    <td class="num" th:text="${s.avgRating}">4.0</td>
+                    <td class="num" th:text="${s.noteCount}">5</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(byGender)}"><td colspan="4" class="muted">데이터가 없습니다.</td></tr>
+                </tbody>
+            </table>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

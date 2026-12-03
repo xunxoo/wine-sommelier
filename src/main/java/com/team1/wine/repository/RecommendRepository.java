@@ -1,13 +1,16 @@
 package com.team1.wine.repository;
 
+import com.team1.wine.dto.Profile;
+import com.team1.wine.dto.RecommendRow;
+import com.team1.wine.dto.RecommendStatus;
+
 import java.util.List;
-import java.util.Map;
 
 public interface RecommendRepository {
 
-    List> findRecommendationsByMemberId(Long memberId);
+    Profile findProfile(String memberId);
 
-    boolean isRefreshNeeded(Long memberId);
+    List<RecommendRow> findResults(String memberId);
 
-    int findRemainingCount(Long memberId);
+    RecommendStatus findStatus(String memberId);
 }

@@ -8,7 +8,8 @@ import java.util.Optional;
 
 public interface AdminRepository {
 
-    int insertSubGrape(Long wineId, Long grapeId);
+    // 보조품종 여러 개를 한 트랜잭션으로 등록 (하나라도 실패하면 전체 rollback)
+    int insertSubGrapes(Long wineId, List<Integer> grapeIds);
 
     Optional<WineGrapeInfo> findWineGrapes(Long wineId);
 

@@ -4,6 +4,7 @@ import com.team1.wine.dto.DeleteLogRow;
 import com.team1.wine.dto.WineGrapeInfo;
 import com.team1.wine.util.Db;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.sql.DataSource;
 import java.util.List;
@@ -17,10 +18,15 @@ public class JdbcTemplateAdminRepository implements AdminRepository {
         this.jdbc = new JdbcTemplate(dataSource);
     }
 
-    // 주품종과 같은 품종이면 TRG_보조품종_중복방지가 ORA-20001로 차단
+    // 주품종과 같은 품종이 하나라도 있으면 TRG_보조품종_중복방지(ORA-20001) -> 전체 rollback
     @Override
-    public int insertSubGrape(Long wineId, Long grapeId) {
-        return jdbc.update("INSERT INTO 와인_보조품종 (와인ID, 품종ID) VALUES (?, ?)", wineId, grapeId);
+    @Transactional
+    public int insertSubGrapes(Long wineId, List<Integer> grapeIds) {
+        String sql = "INSERT INTO 와인_보조품종 (와인ID, 품종ID) VALUES (?, ?)";
+        for (int i = 0; i < grapeIds.size(); i++) {
+            jdbc.update(sql, wineId, grapeIds.get(i));
+        }
+        return grapeIds.size();
     }
 
     @Override

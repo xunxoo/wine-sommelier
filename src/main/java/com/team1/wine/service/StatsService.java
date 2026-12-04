@@ -4,6 +4,7 @@ import com.team1.wine.dto.GrapeCount;
 import com.team1.wine.dto.GroupGrapeStat;
 import com.team1.wine.dto.PriceBandStat;
 import com.team1.wine.repository.StatsRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -14,6 +15,7 @@ public class StatsService {
 
     private final StatsRepository statsRepository;
 
+    @Autowired
     public StatsService(StatsRepository statsRepository) {
         this.statsRepository = statsRepository;
     }

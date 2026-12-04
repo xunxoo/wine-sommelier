@@ -139,7 +139,7 @@ public class JdbcRecommendRepository implements RecommendRepository {
             e.printStackTrace();
         }
         if (conn != null) {
-//            DataSourceUtils.releaseConnection(conn, dataSource);
+            DataSourceUtils.releaseConnection(conn, dataSource);
         }
     }
 }

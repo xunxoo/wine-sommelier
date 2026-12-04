@@ -22,22 +22,42 @@ public class JdbcAdminRepository implements AdminRepository {
         this.dataSource = dataSource;
     }
 
-    // 주품종과 같은 품종이면 TRG_보조품종_중복방지가 ORA-20001로 차단
+    // 주품종과 같은 품종이 하나라도 있으면 TRG_보조품종_중복방지(ORA-20001) -> 전체 rollback
     @Override
-    public int insertSubGrape(Long wineId, Long grapeId) {
+    public int insertSubGrapes(Long wineId, List<Integer> grapeIds) {
         String sql = "INSERT INTO 와인_보조품종 (와인ID, 품종ID) VALUES (?, ?)";
-        Connection conn = null;
+        Connection con = null;
         PreparedStatement pstmt = null;
         try {
-            conn = getConnection();
-            pstmt = conn.prepareStatement(sql);
-            pstmt.setLong(1, wineId);
-            pstmt.setLong(2, grapeId);
-            return pstmt.executeUpdate();
+            con = getConnection();
+            con.setAutoCommit(false);
+            pstmt = con.prepareStatement(sql);
+            for (int i = 0; i < grapeIds.size(); i++) {
+                pstmt.setLong(1, wineId);
+                pstmt.setInt(2, grapeIds.get(i));
+                pstmt.addBatch();
+            }
+            int[] cnt = pstmt.executeBatch();
+            con.commit();
+            return grapeIds.size();
         } catch (SQLException e) {
-            throw new UncategorizedSQLException("보조품종 등록", sql, e);
+            try {
+                if (con != null) {
+                    con.rollback();
+                }
+            } catch (SQLException re) {
+                re.printStackTrace();
+            }
+            throw new UncategorizedSQLException("보조품종 일괄 등록", sql, e);
         } finally {
-            close(conn, pstmt, null);
+            try {
+                if (con != null) {
+                    con.setAutoCommit(true);
+                }
+            } catch (SQLException ae) {
+                ae.printStackTrace();
+            }
+            close(con, pstmt, null);
         }
     }
 

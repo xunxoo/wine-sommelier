@@ -54,7 +54,11 @@ public class NoteService {
 
     // 다른 회원 노트를 수정/삭제하지 못하게 본인 노트만 조회
     public Optional<TastingNote> findOwned(Long noteId, String memberId) {
-        return noteRepository.findById(noteId).filter(n -> n.getMemberId().equals(memberId));
+        Optional<TastingNote> note = noteRepository.findById(noteId);
+        if (note.isPresent() && note.get().getMemberId().equals(memberId)) {
+            return note;
+        }
+        return Optional.empty();
     }
 
     // 변경 감지 대신 update 직접 호출 -> JDBC, JPA 구현체 모두 UPDATE (TRG_시음노트_통계 실행)
@@ -75,8 +79,11 @@ public class NoteService {
     @Transactional
     public boolean delete(Long noteId, String memberId) {
         Optional<TastingNote> note = findOwned(noteId, memberId);
-        note.ifPresent(noteRepository::delete);
-        return note.isPresent();
+        if (note.isEmpty()) {
+            return false;
+        }
+        noteRepository.delete(note.get());
+        return true;
     }
 
     public List<NoteRow> myNotes(String memberId) {

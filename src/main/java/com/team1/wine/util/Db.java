@@ -1,7 +1,5 @@
 package com.team1.wine.util;
 
-import org.springframework.dao.DataAccessException;
-
 import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -51,15 +49,11 @@ public final class Db {
 
     // "ORA-20001: 메시지\nORA-06512: ..."에서 메시지만 추출
     public static String userMessage(Throwable e) {
-        // JPA 커밋 오류처럼 여러 겹 감싸인 경우가 있어 가장 안쪽 SQL 오류 탐색
+        // cause를 따라가며 가장 안쪽 SQLException 탐색
         Throwable cause = e;
-        if (e instanceof DataAccessException
-                && ((DataAccessException) e).getMostSpecificCause() != null) {
-            cause = ((DataAccessException) e).getMostSpecificCause();
-        }
         Throwable t = e;
         while (t != null) {
-            if (t instanceof java.sql.SQLException) {
+            if (t instanceof SQLException) {
                 cause = t;
             }
             if (t.getCause() == t) {
@@ -71,8 +65,8 @@ public final class Db {
         if (msg == null) {
             return "처리 중 오류가 발생했습니다.";
         }
-        String firstLine = msg.split("\\R")[0];
-        if (firstLine.matches("^ORA-20\\d{3}: .*")) {
+        String firstLine = msg.split("\n")[0];
+        if (firstLine.startsWith("ORA-20")) {
             return firstLine.substring(firstLine.indexOf(':') + 1).trim();
         }
         if (firstLine.startsWith("ORA-06550") || firstLine.startsWith("ORA-00904")

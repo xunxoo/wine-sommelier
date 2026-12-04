@@ -5,6 +5,7 @@ import com.team1.wine.dto.RecommendRow;
 import com.team1.wine.dto.RecommendStatus;
 import com.team1.wine.repository.ProcedureRepository;
 import com.team1.wine.repository.RecommendRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -18,6 +19,7 @@ public class RecommendService {
     private final ProcedureRepository procedureRepository;
     private final RecommendRepository recommendRepository;
 
+    @Autowired
     public RecommendService(ProcedureRepository procedureRepository, RecommendRepository recommendRepository) {
         this.procedureRepository = procedureRepository;
         this.recommendRepository = recommendRepository;

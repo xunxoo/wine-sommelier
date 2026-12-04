@@ -34,16 +34,18 @@
                     <dt>주품종</dt><dd th:text="${wineGrapes.mainGrape}">Merlot</dd>
                     <dt>보조품종</dt><dd th:text="${wineGrapes.subGrapes != null ? wineGrapes.subGrapes : '-'}">-</dd>
                 </dl>
-                <form th:action="@{/admin/subgrape}" method="post" class="form-row mt">
+                <form th:action="@{/admin/subgrape}" method="post" class="mt">
                     <input type="hidden" name="wineId" th:value="${wineGrapes.wineId}">
-                    <label>추가할 보조품종
-                        <select name="grapeId" required>
-                            <option th:each="g : ${grapes}" th:value="${g.id}" th:text="${g.name}">Merlot</option>
-                        </select>
-                    </label>
-                    <button type="submit">등록</button>
+                    <div class="aroma-group">
+                        <strong>추가할 보조품종</strong>
+                        <label th:each="g : ${grapes}">
+                            <input type="checkbox" name="grapeIds" th:value="${g.id}">
+                            <span th:text="${g.name}">Merlot</span>
+                        </label>
+                    </div>
+                    <button type="submit">선택한 품종 한 번에 등록</button>
                 </form>
-                <p class="muted">주품종과 같은 품종을 선택하면 트리거가 등록을 취소합니다.</p>
+                <p class="muted">여러 개를 한 트랜잭션으로 등록합니다. 하나라도 주품종과 같으면 트리거가 막고 전체가 취소(rollback)됩니다.</p>
             </th:block>
             <p class="muted" th:if="${wineId != null and wineGrapes == null}">해당 와인ID가 없습니다.</p>
         </div>

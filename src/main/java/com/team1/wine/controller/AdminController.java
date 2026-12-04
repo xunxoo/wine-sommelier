@@ -73,10 +73,11 @@ public class AdminController {
         return "redirect:/admin";
     }
 
-    // 주품종과 같은 품종이면 트리거가 등록 차단
+    // 체크한 보조품종을 한 트랜잭션으로 등록, 하나라도 트리거에 걸리면 전체 취소
     @PostMapping("/admin/subgrape")
-    public String addSubGrape(@RequestParam Long wineId, @RequestParam Long grapeId,
-                              HttpSession session, HttpServletRequest request, RedirectAttributes ra) {
+    public String addSubGrapes(@RequestParam Long wineId,
+                               @RequestParam(required = false) List<Integer> grapeIds,
+                               HttpSession session, HttpServletRequest request, RedirectAttributes ra) {
         LoginMember loginMember = LoginMember.from(session);
         if (loginMember == null) {
             return AuthController.redirectToLogin(request);
@@ -84,11 +85,16 @@ public class AdminController {
         if (!loginMember.isAdmin()) {
             return "redirect:/wines?denied=1";
         }
+        if (grapeIds == null || grapeIds.isEmpty()) {
+            ra.addFlashAttribute("error", "보조품종을 하나 이상 선택하세요.");
+            return "redirect:/admin?wineId=" + wineId;
+        }
         try {
-            adminService.addSubGrape(wineId, grapeId);
-            ra.addFlashAttribute("message", "와인ID " + wineId + "에 보조품종을 등록했습니다.");
+            int count = adminService.addSubGrapes(wineId, grapeIds);
+            ra.addFlashAttribute("message", "보조품종 " + count + "개 등록");
         } catch (DataAccessException e) {
-            ra.addFlashAttribute("error", "등록 취소: " + Db.userMessage(e));
+            ra.addFlashAttribute("error", Db.userMessage(e)
+                    + " 전체 취소(rollback)되어 하나도 등록되지 않았습니다.");
         }
         return "redirect:/admin?wineId=" + wineId;
     }
